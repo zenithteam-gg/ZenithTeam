@@ -327,32 +327,11 @@
     }
   ],
   "lineups": {
-    "2026-12-16T19:30|2v2 Soccar": {
-      "players": [
-        "j-1",
-        "j-mxl583jv"
-      ],
-      "title": "2v2 Soccar",
-      "info": "",
-      "link": "",
-      "hidden": false
-    },
     "2026-12-17T00:30|3v3 Soccar": {
       "players": [
         "j-1",
         "j-mxl583jv",
         "j-mxl5kmn4"
-      ],
-      "title": "3v3 Soccar",
-      "info": "",
-      "link": "",
-      "hidden": false
-    },
-    "2026-12-16T20:30|3v3 Soccar": {
-      "players": [
-        "j-1",
-        "j-mxl583jv",
-        "j-mxl5bl56"
       ],
       "title": "3v3 Soccar",
       "info": "",
@@ -397,6 +376,17 @@
         "j-mxl5eqyj"
       ],
       "title": "2v2 Soccar",
+      "info": "",
+      "link": "",
+      "hidden": false
+    },
+    "2026-12-20T01:30|3v3 Soccar": {
+      "players": [
+        "j-1",
+        "j-mxl583jv",
+        "j-mxl5kmn4"
+      ],
+      "title": "3v3 Soccar",
       "info": "",
       "link": "",
       "hidden": false
