@@ -223,7 +223,48 @@ nav.main a{font-size:14px}
 .media{min-height:240px}
 .row{flex-wrap:wrap}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* ---------- Animaciones ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+@keyframes fadein{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}}
+@keyframes zoom{from{transform:scale(1.12)}}
+@keyframes drift{to{transform:translate(-6%,5%) scale(1.06)}}
+@keyframes pulse{50%{opacity:.45}}
+:root{--ease:cubic-bezier(.2,.7,.2,1)}
+.rv:not(.in){opacity:0}
+.rv.in{animation:rise .7s var(--ease) backwards;animation-delay:calc(var(--i,0)*80ms)}
+main>section{animation:fadein .5s var(--ease)}
+.hero .bg{animation:zoom 9s ease-out both}
+.hero .mark{animation:fadein 1s ease both}
+.hero .tag{animation:rise .7s var(--ease) .1s backwards}
+.hero h1{animation:rise .8s var(--ease) .2s backwards}
+.hero .wrap>.btn,.hero .wrap>.pencil{animation:rise .8s var(--ease) .35s backwards}
+.hero .dots button{transition:background .3s,width .3s}
+.hero .dots button.on{width:52px}
+header{transition:box-shadow .3s,background .3s}
+header.scrolled{box-shadow:0 8px 30px rgba(0,0,0,.45)}
+nav.main a{position:relative;transition:color .25s}
+nav.main a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--celeste);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+nav.main a:hover::after{transform:scaleX(1)}
+.btn,.chip,.tab,.pencil,.arrow{transition:transform .2s var(--ease),background .25s,border-color .25s,color .25s,filter .25s,box-shadow .25s}
+.btn:hover,.chip:hover{transform:translateY(-2px)}
+.btn:active,.chip:active,.tab:active,.pencil:active{transform:scale(.95)}
+.pencil:hover{transform:scale(1.12) rotate(-8deg)}
+.match,.player,.tour,.stat,.srow{transition:transform .35s var(--ease),box-shadow .35s,background .3s}
+.match:hover,.player:hover,.tour:hover,.stat:hover{transform:translateY(-5px);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.player .pic img,.lineup img{transition:transform .5s var(--ease),border-color .3s}
+.player:hover .pic img{transform:scale(1.06)}
+.lineup figure:hover img{transform:scale(1.1);border-color:var(--celeste)}
+.card .pic img.ph{transition:transform .5s var(--ease)}
+.banner::after{animation:drift 9s ease-in-out infinite alternate}
+.state{transition:color .3s}
+dialog[open]{animation:pop .3s var(--ease)}
+dialog[open]::backdrop{animation:fadein .3s ease}
+#adminbar{animation:rise .5s var(--ease) backwards}
+#status{animation:rise .35s var(--ease) backwards}
+.rank{transition:transform .25s var(--ease),background .25s}
+.rank:hover{transform:translateX(4px)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.rv{opacity:1!important}}
 @media(max-width:720px){.tside{align-items:flex-start}.lineup{gap:14px;padding:16px}.lineup figure{width:104px}.lineup img{width:76px;height:76px}}
 @media(max-width:720px){#tours{grid-template-columns:1fr}.first .banner{aspect-ratio:3/2}}
 </style>
@@ -268,7 +309,7 @@ nav.main a{font-size:14px}
     <button class="btn light adm" id="editsite" hidden>✎ Editar equipo y redes</button>
   </div></section>
 </main>
-<footer><div class="wrap"><span id="foot"></span><span id="handle"></span><span>v8</span><button class="linkbtn" id="login">Ingresar</button></div></footer>
+<footer><div class="wrap"><span id="foot"></span><span id="handle"></span><span>v9</span><button class="linkbtn" id="login">Ingresar</button></div></footer>
 <div id="adminbar" hidden><span>Modo admin</span><button class="btn light" id="all">✎ Editar todo</button><button class="btn" id="logout">Salir</button></div>
 <dialog id="editor"></dialog>
 <div id="status" role="status" hidden></div>
@@ -1085,6 +1126,55 @@ load().then(data => {
 }).catch(() => {
   $('#grid').replaceChildren(el('p', { className: 'empty', textContent: 'No se pudo cargar el contenido. La página debe abrirse desde un servidor (por ejemplo, GitHub Pages).' }));
 });
+
+/* ---------- Animaciones al hacer scroll ---------- */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const SEL = '.match,.card,.player,.tour,.stat,.srow,.shead,.about h2,.about p,.about .socials';
+  const BOXES = '#matches,#grid,#players,#tours,#stats';
+  const io = new IntersectionObserver(entries => {
+    let i = 0;
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const n = e.target; io.unobserve(n);
+      n.style.setProperty('--i', Math.min(i++, 6));
+      n.classList.add('in');
+      n.addEventListener('animationend', () => n.classList.remove('rv', 'in'), { once: true });
+      const box = n.closest(BOXES); if (box) box.dataset.seen = '1';
+      if (n.classList.contains('stat')) countUp(n.querySelector('b'));
+    }
+  }, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+
+  // Los números de las estadísticas suben hasta su valor
+  function countUp(b) {
+    const text = b.textContent, target = parseInt(text.replace(/\D/g, ''), 10), unit = text.endsWith('%') ? '%' : '';
+    if (!target) return;
+    const t0 = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / 1000), v = Math.round(target * (1 - Math.pow(1 - k, 3)));
+      b.textContent = v.toLocaleString('es-CL') + unit;
+      if (k < 1) requestAnimationFrame(step); else b.textContent = text;
+    };
+    requestAnimationFrame(step);
+  }
+
+  function scan(root) {
+    if (root.nodeType !== 1) return;
+    const list = [...(root.matches(SEL) ? [root] : []), ...root.querySelectorAll(SEL)];
+    for (const n of list) {
+      if (n.classList.contains('rv')) continue;
+      const box = n.closest(BOXES);
+      if (box && box.dataset.seen) continue;     // al volver a dibujar (filtros, edición) no se repite
+      n.classList.add('rv'); io.observe(n);
+    }
+  }
+  const main = document.querySelector('main');
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(scan))).observe(main, { childList: true, subtree: true });
+  scan(main);
+
+  const header = document.querySelector('header');
+  addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 10), { passive: true });
+})();
 
 </script>
 </body>
