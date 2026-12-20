@@ -109,8 +109,9 @@ a.match:hover{background:var(--panel)}
 .medal.oro{background:#f0c14b}.medal.morado{background:var(--morado)}.medal.turquesa{background:var(--celeste)}
 .medal.oro,.medal.turquesa{color:var(--negro)}.medal.morado{color:var(--blanco)}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-body.view-torneos main>:not(#torneos){display:none}
-body:not(.view-torneos) #torneos{display:none}
+body.view-torneos main>:not(#torneos),body.view-tienda main>:not(#tienda){display:none}
+body:not(.view-torneos) #torneos,body:not(.view-tienda) #tienda{display:none}
+#tienda{min-height:70vh;padding-bottom:72px}
 #torneos{min-height:70vh;padding-bottom:72px}
 #tours{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:900px;margin:0 auto 16px;align-items:start}
 .tour{position:relative;background:var(--negro);border-radius:8px;overflow:hidden;min-width:0}
@@ -141,6 +142,31 @@ body:not(.view-torneos) #torneos{display:none}
 .lineup figcaption{font:700 16px var(--titular);text-transform:uppercase;margin-top:8px;overflow-wrap:anywhere}
 .pick{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--blanco);margin:6px 0}
 .pick img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+#shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;max-width:1000px}
+.product{position:relative;background:var(--negro);min-width:0;display:flex;flex-direction:column;border-radius:6px;overflow:hidden}
+.gallery{aspect-ratio:1;background:linear-gradient(160deg,var(--negro),var(--morado));overflow:hidden;display:grid;place-items:center}
+.gallery>img{width:100%;height:100%;object-fit:cover}
+.gallery>img.ph{object-fit:contain;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent);mask-image:radial-gradient(closest-side,#000 60%,transparent)}
+.pthumbs{display:flex;flex-wrap:wrap;gap:6px;padding:8px 8px 0}
+.th{width:56px;height:56px;padding:0;background:none;border:2px solid transparent;cursor:pointer;border-radius:4px;overflow:hidden}
+.th.on{border-color:var(--celeste)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.pinfo{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.pinfo h3{font-size:30px;font-style:italic}
+.price{font:800 36px/1 var(--titular);color:var(--celeste)}
+.pdesc{color:var(--suave);white-space:pre-line;overflow-wrap:anywhere}
+.sizes{display:flex;flex-wrap:wrap;gap:6px}
+.size{min-width:46px;padding:8px 12px;background:none;border:1px solid var(--linea);border-radius:3px;color:var(--blanco);font:700 16px var(--titular);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.size:hover:not(:disabled){border-color:var(--celeste)}
+.size.on{background:var(--blanco);border-color:var(--blanco);color:var(--negro)}
+.size:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.pstatus{min-height:1.4em;font-size:13px;color:var(--celeste)}
+.pbuy{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.pbuy .btn:disabled{cursor:not-allowed}
+.soldout .gallery{filter:grayscale(1) opacity(.55)}
+.soldtag{position:absolute;top:12px;right:12px;z-index:2;background:var(--blanco);color:var(--negro);font:700 13px var(--titular);text-transform:uppercase;letter-spacing:.1em;padding:4px 10px;border-radius:3px}
+.shopnote{margin-top:20px;max-width:62ch}
+.product>.pencil{left:8px;right:auto}
 .about{margin-top:88px;background:linear-gradient(100deg,var(--morado),#3a1d75);padding:64px 0}
 .about h2{font-size:clamp(42px,6vw,84px);font-style:italic;margin-bottom:16px}
 .about p{max-width:56ch;white-space:pre-line}
@@ -250,8 +276,8 @@ nav.main a:hover::after{transform:scaleX(1)}
 .btn:hover,.chip:hover{transform:translateY(-2px)}
 .btn:active,.chip:active,.tab:active,.pencil:active{transform:scale(.95)}
 .pencil:hover{transform:scale(1.12) rotate(-8deg)}
-.match,.player,.tour,.stat,.srow{transition:transform .35s var(--ease),box-shadow .35s,background .3s}
-.match:hover,.player:hover,.tour:hover,.stat:hover{transform:translateY(-5px);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.match,.player,.tour,.stat,.srow,.product{transition:transform .35s var(--ease),box-shadow .35s,background .3s}
+.match:hover,.player:hover,.tour:hover,.stat:hover,.product:hover{transform:translateY(-5px);box-shadow:0 14px 34px rgba(0,0,0,.45)}
 .player .pic img,.lineup img{transition:transform .5s var(--ease),border-color .3s}
 .player:hover .pic img{transform:scale(1.06)}
 .lineup figure:hover img{transform:scale(1.1);border-color:var(--celeste)}
@@ -275,10 +301,15 @@ dialog[open]::backdrop{animation:fadein .3s ease}
 <body>
 <header><div class="wrap">
   <a class="brand" href="./"><img src="assets/icon.png" alt="Inicio"><span id="brandname">Zenith Team</span></a>
-  <nav class="main"><a href="#torneos" data-t="navTournaments">Torneos</a><a href="#resultados" data-t="navResults">Resultados</a><a href="#noticias" data-t="navNews">Noticias</a><a href="#jugadores" data-t="navPlayers">Jugadores</a><a href="#estadisticas" data-t="navStats">Estadísticas</a></nav>
+  <nav class="main"><a href="#torneos" data-t="navTournaments">Torneos</a><a href="#tienda" data-t="navShop">Z Shop</a><a href="#resultados" data-t="navResults">Resultados</a><a href="#noticias" data-t="navNews">Noticias</a><a href="#jugadores" data-t="navPlayers">Jugadores</a><a href="#estadisticas" data-t="navStats">Estadísticas</a></nav>
 </div></header>
 <main>
   <section class="hero" id="hero" aria-label="Destacados"></section>
+  <section class="section wrap" id="tienda">
+    <div class="shead"><h2 data-t="shop">Z Shop</h2><button class="btn primary adm" id="addproduct" hidden>+ Producto</button></div>
+    <div id="shopgrid"></div>
+    <p class="date shopnote" data-t="shopnote"></p>
+  </section>
   <section class="section wrap" id="torneos">
     <div class="shead"><h2 data-t="tournaments">Torneos</h2><span class="date" data-t="timezone">Horarios de Chile</span><button class="btn primary adm" id="addtour" hidden>+ Torneo propio</button><div class="tabs" id="tourtabs"></div></div>
     <div id="tours"></div>
@@ -309,7 +340,7 @@ dialog[open]::backdrop{animation:fadein .3s ease}
     <button class="btn light adm" id="editsite" hidden>✎ Editar equipo y redes</button>
   </div></section>
 </main>
-<footer><div class="wrap"><span id="foot"></span><span id="handle"></span><span>v9</span><button class="linkbtn" id="login">Ingresar</button></div></footer>
+<footer><div class="wrap"><span id="foot"></span><span id="handle"></span><span>v10</span><button class="linkbtn" id="login">Ingresar</button></div></footer>
 <div id="adminbar" hidden><span>Modo admin</span><button class="btn light" id="all">✎ Editar todo</button><button class="btn" id="logout">Salir</button></div>
 <dialog id="editor"></dialog>
 <div id="status" role="status" hidden></div>
@@ -344,7 +375,9 @@ let tools = () => null;
 const TEXTS = { navResults: 'Resultados', navNews: 'Noticias', navPlayers: 'Jugadores', navStats: 'Estadísticas',
   results: 'Resultados', news: 'Últimas noticias', players: 'Jugadores', stats: 'Estadísticas del club', read: 'Leer noticia',
   navTournaments: 'Torneos', tournaments: 'Torneos', timezone: 'Horario South America',
-  tournote: 'Horarios en UTC-3, tomados de Rocket League Garage. Pueden cambiar: confírmalos dentro del juego.' };
+  tournote: 'Horarios en UTC-3, tomados de Rocket League Garage. Pueden cambiar: confírmalos dentro del juego.',
+  navShop: 'Z Shop', shop: 'Z Shop',
+  shopnote: 'Envíos a todo el país con costo adicional. Pagas con Mercado Pago (tarjeta de crédito, débito o dinero en cuenta) y coordinamos talle y envío por WhatsApp.' };
 const txt = key => { const v = content?.site?.texts?.[key]; return v && v !== 'Horarios de Chile' && !v.startsWith('Horarios referenciales') ? v : TEXTS[key]; };
 
 // Horario diario de South America en UTC-3 (days: 0 = domingo). El admin puede cambiarlo todo.
@@ -357,6 +390,10 @@ const SCHEDULE = [
   { id: 's5', name: 'Soccar o Heatseeker', mode: 'Rotativo', time: '20:30', days: WEEK },
   { id: 's6', name: '2v2 Soccar', mode: '2v2', time: '21:30', days: WEEK }
 ];
+
+const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+const money = n => '$ ' + Number(n || 0).toLocaleString('es-AR');
+const isPay = u => /^https:\/\//i.test(u || '');
 
 /* Modo administrador: login y edición directa sobre la página.
    El token de GitHub se guarda cifrado con tu contraseña, solo en este navegador. */
@@ -393,7 +430,7 @@ async function readRemote() {
 // Aplica un cambio sobre la versión más reciente y la guarda
 async function commit(change, message) {
   const { data, sha } = await readRemote();
-  data.posts ||= []; data.matches ||= []; data.players ||= []; data.tournaments ||= []; data.schedule ||= structuredClone(SCHEDULE);
+  data.posts ||= []; data.matches ||= []; data.players ||= []; data.tournaments ||= []; data.products ||= []; data.schedule ||= structuredClone(SCHEDULE);
   change(data);
   await api('data/content.json', { method: 'PUT', body: JSON.stringify({ message, sha, branch: gh.branch, content: toB64(JSON.stringify(data, null, 2) + '\n') }) });
   content = data;
@@ -405,7 +442,7 @@ async function uploadPhoto(dataUrl) {
   return path;
 }
 async function deletePhotos(paths) {
-  const used = new Set([...content.posts.flatMap(p => p.images), ...(content.players || []).map(p => p.photo), content.site.logo, content.site.heroImage, content.site.aboutImage, content.site.img2, content.site.img3, ...(content.tournaments || []).map(t => t.image), ...(content.schedule || []).map(t => t.image)]);
+  const used = new Set([...content.posts.flatMap(p => p.images), ...(content.players || []).map(p => p.photo), content.site.logo, content.site.heroImage, content.site.aboutImage, content.site.img2, content.site.img3, ...(content.tournaments || []).map(t => t.image), ...(content.schedule || []).map(t => t.image), ...(content.products || []).flatMap(p => p.images)]);
   for (const path of paths.filter(p => p && p.startsWith('uploads/') && !used.has(p))) {
     try {
       const file = await api(path);
@@ -493,6 +530,12 @@ function openForm({ title, fields, values = {}, submit = 'Guardar', save, remove
       const boxes = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'].map((day, i) =>
         el('label', { className: 'pick' }, el('input', { type: 'checkbox', value: i, checked: chosen.has(i) }), day));
       read[f.key] = () => boxes.map(b => b.querySelector('input')).filter(i => i.checked).map(i => Number(i.value));
+      return el('div', {}, el('label', { textContent: f.label }), ...boxes);
+    }
+    if (f.type === 'sizes') {
+      const chosen = new Set(values[f.key] || []);
+      const boxes = SIZES.map(sz => el('label', { className: 'pick' }, el('input', { type: 'checkbox', value: sz, checked: chosen.has(sz) }), sz));
+      read[f.key] = () => boxes.map(b => b.querySelector('input')).filter(i => i.checked).map(i => i.value);
       return el('div', {}, el('label', { textContent: f.label }), ...boxes);
     }
     if (f.type === 'lineup') {
@@ -670,6 +713,31 @@ function editEvent(t) {
   });
 }
 
+function editProduct(p) {
+  openForm({
+    title: p ? 'Editar producto' : 'Nuevo producto', submit: p ? 'Guardar' : 'Agregar',
+    values: p || { images: [], sizes: [...SIZES], price: 0, ship: 0 },
+    fields: [
+      { key: 'images', label: 'Fotos (hasta 6)', type: 'photos', max: 6 },
+      { key: 'name', label: 'Nombre', required: true },
+      { key: 'price', label: 'Precio en pesos argentinos', type: 'number', required: true },
+      { key: 'ship', label: 'Costo de envío a todo el país (0 para no mostrarlo)', type: 'number' },
+      { key: 'desc', label: 'Descripción', type: 'textarea' },
+      { key: 'sizes', label: 'Talles disponibles', type: 'sizes' },
+      { key: 'link', label: 'Enlace de pago de Mercado Pago (solo producto)', type: 'url' },
+      { key: 'linkShip', label: 'Enlace de pago de Mercado Pago (producto + envío)', type: 'url' },
+      { key: 'soldout', label: 'Marcar como agotado', type: 'checkbox' }],
+    save: async d => {
+      for (const k of ['link', 'linkShip']) if (d[k] && !isPay(d[k])) throw new Error('Los enlaces de pago deben empezar con https://');
+      for (let i = 0; i < d.images.length; i++) if (d.images[i].startsWith('data:')) d.images[i] = await uploadPhoto(d.images[i]);
+      const prod = { ...d, id: p?.id || newId('p') };
+      await commit(c => put(c.products, prod), 'Producto: ' + prod.name);
+      await deletePhotos((p?.images || []).filter(x => !prod.images.includes(x)));
+    },
+    remove: p && (async () => { await commit(c => { c.products = c.products.filter(x => x.id !== p.id); }, 'Borrar producto'); await deletePhotos(p.images); })
+  });
+}
+
 function editStats() {
   openForm({
     title: 'Estadísticas del club', values: content.stats || {},
@@ -685,20 +753,20 @@ function editStats() {
 }
 
 function editSite() {
-  const labels = { name: 'Nombre del equipo', handle: 'Usuario', tagline: 'Lema', bio: 'Descripción', email: 'Correo de prensa', instagram: 'Instagram (enlace completo)', x: 'X (enlace)', twitch: 'Twitch (enlace)', youtube: 'YouTube (enlace)', tiktok: 'TikTok (enlace)', discord: 'Discord (enlace)' };
+  const labels = { name: 'Nombre del equipo', handle: 'Usuario', tagline: 'Lema', bio: 'Descripción', email: 'Correo de prensa', whatsapp: 'WhatsApp de la tienda, con código de país (ej: 5491112345678)', instagram: 'Instagram (enlace completo)', x: 'X (enlace)', twitch: 'Twitch (enlace)', youtube: 'YouTube (enlace)', tiktok: 'TikTok (enlace)', discord: 'Discord (enlace)' };
   openForm({
     title: 'Equipo y redes', values: content.site,
     fields: Object.entries(labels).map(([key, label]) => ({ key, label, type: key === 'bio' ? 'textarea' : 'text' })),
-    save: d => commit(c => { c.site = { ...c.site, ...d }; }, 'Actualizar equipo')
+    save: d => commit(c => { c.site = { ...c.site, ...d, whatsapp: (d.whatsapp || '').replace(/\D/g, '') }; }, 'Actualizar equipo')
   });
 }
 
 function editTexts() {
-  const names = { navResults: 'Menú: resultados', navNews: 'Menú: noticias', navPlayers: 'Menú: jugadores', navStats: 'Menú: estadísticas', results: 'Título de resultados', navTournaments: 'Menú: torneos', tournaments: 'Título de torneos', timezone: 'Aviso de zona horaria', tournote: 'Nota bajo los torneos', news: 'Título de noticias', players: 'Título de jugadores', stats: 'Título de estadísticas', read: 'Botón de la portada' };
+  const names = { navResults: 'Menú: resultados', navNews: 'Menú: noticias', navPlayers: 'Menú: jugadores', navStats: 'Menú: estadísticas', results: 'Título de resultados', navTournaments: 'Menú: torneos', tournaments: 'Título de torneos', timezone: 'Aviso de zona horaria', tournote: 'Nota bajo los torneos', navShop: 'Menú: Z Shop', shop: 'Título de la tienda', shopnote: 'Nota bajo la tienda (envíos y cambios)', news: 'Título de noticias', players: 'Título de jugadores', stats: 'Título de estadísticas', read: 'Botón de la portada' };
   openForm({
     title: 'Títulos y menú',
     values: { ...Object.fromEntries(Object.keys(TEXTS).map(k => [k, txt(k)])), categories: CATEGORIES.join(', ') },
-    fields: [...Object.keys(TEXTS).map(key => ({ key, label: names[key] })), { key: 'categories', label: 'Categorías de noticias (separadas por comas)', required: true }],
+    fields: [...Object.keys(TEXTS).map(key => ({ key, label: names[key], type: key === 'shopnote' ? 'textarea' : 'text' })), { key: 'categories', label: 'Categorías de noticias (separadas por comas)', required: true }],
     save: ({ categories, ...texts }) => {
       const list = categories.split(',').map(x => x.trim()).filter(Boolean);
       return commit(c => { c.site.texts = texts; c.site.categories = list; }, 'Actualizar textos');
@@ -737,6 +805,7 @@ function openPanel() {
     el('h2', { textContent: 'Editar todo' }),
     ...group('Página', row('Nombre, lema, descripción y redes', editSite), row('Títulos, menú y categorías', editTexts), row('Logo y fondos', editImages), row('Estadísticas del club', editStats)),
     ...group('Noticias', row('Nueva noticia', () => editPost(), '+ Agregar'), ...sortPosts(content.posts).map(p => row(p.title, () => editPost(p)))),
+    ...group('Z Shop', row('Nuevo producto', () => editProduct(), '+ Agregar'), ...(content.products || []).map(p => row(`${p.name} (${money(p.price)})`, () => editProduct(p)))),
     ...group('Torneos', row('Nuevo torneo', () => editTour(), '+ Agregar'), ...(content.tournaments || []).map(t => row(`${t.name} (${t.mode})`, () => editTour(t)))),
     ...group('Horarios de respaldo (solo si falla la actualización automática)', row('Nuevo horario', () => editSlot(), '+ Agregar'), ...(content.schedule || SCHEDULE).map(t => row(`${t.time} · ${t.name}`, () => editSlot(t)))),
     ...group('Resultados', row('Nuevo resultado', () => editMatch(), '+ Agregar'), ...content.matches.map(m => row(`${m.us} - ${m.them} ${m.rival}`, () => editMatch(m)))),
@@ -754,7 +823,7 @@ function openPanel() {
 }
 
 // Lápiz que aparece sobre cada elemento
-const EDITORS = { post: editPost, match: editMatch, player: editPlayer, tour: editTour, slot: editSlot, event: editEvent, stats: editStats, site: editSite };
+const EDITORS = { post: editPost, match: editMatch, player: editPlayer, tour: editTour, slot: editSlot, event: editEvent, product: editProduct, stats: editStats, site: editSite };
 tools = (type, item) => editing ? el('button', { type: 'button', className: 'pencil', textContent: '✎', title: 'Editar', ariaLabel: 'Editar',
   onclick: e => { e.preventDefault(); e.stopPropagation(); EDITORS[type](item); } }) : null;
 
@@ -820,6 +889,7 @@ if (editing) {
   $('#addpost').onclick = () => editPost();
   $('#addmatch').onclick = () => editMatch();
   $('#addtour').onclick = () => editTour();
+  $('#addproduct').onclick = () => editProduct();
   $('#addplayer').onclick = () => editPlayer();
   $('#editstats').onclick = editStats;
   $('#editsite').onclick = editSite;
@@ -967,6 +1037,58 @@ function renderStats() {
       el('div', {}, ...seasons)));
 }
 
+/* ---------- Z Shop ---------- */
+function renderShop() {
+  const wa = String(content.site.whatsapp || '').replace(/\D/g, '');
+  const cards = (content.products || []).map(p => {
+    let size = '';
+    const sizes = p.sizes || [];
+    const img = el('img', { alt: p.name });
+    const thumbs = p.images.length > 1 ? p.images.map((src, i) => el('button', { type: 'button', className: 'th', ariaLabel: 'Foto ' + (i + 1), onclick: () => show(i) }, el('img', { src: srcFor(src), alt: '' }))) : [];
+    const show = i => { img.src = srcFor(p.images[i]); thumbs.forEach((t, j) => t.classList.toggle('on', j === i)); };
+    if (p.images.length) show(0);
+
+    const status = el('p', { className: 'pstatus', role: 'status' });
+    const chips = SIZES.map(sz => {
+      const ok = sizes.includes(sz) && !p.soldout;
+      const chip = el('button', { type: 'button', className: 'size', textContent: sz, disabled: !ok, onclick: () => {
+        size = sz; status.textContent = '';
+        chips.forEach(c => { c.classList.toggle('on', c === chip); c.setAttribute('aria-pressed', c === chip); });
+      } });
+      chip.setAttribute('aria-pressed', 'false');
+      return chip;
+    });
+    const needSize = () => { if (!size && sizes.length) { status.textContent = 'Elige tu talle primero.'; return false; } return true; };
+    const pay = (label, url, cls) => isPay(url) && el('button', { type: 'button', className: cls, textContent: label, disabled: !!p.soldout, onclick: () => {
+      if (!needSize()) return;
+      open(url, '_blank', 'noopener');
+      status.textContent = `Después de pagar, mándanos por WhatsApp tu talle${size ? ' (' + size + ')' : ''} y tu dirección.`;
+    } });
+    const both = isPay(p.link) && isPay(p.linkShip);
+    const msg = () => `Hola! Quiero la ${p.name}${size ? ', talle ' + size : ''}.`;
+    const buttons = [
+      pay(both ? 'Comprar sin envío' : 'Comprar', p.link, 'btn primary'),
+      pay(both ? 'Comprar con envío' : 'Comprar', p.linkShip, 'btn primary'),
+      wa && el('button', { type: 'button', className: 'btn', textContent: 'WhatsApp', onclick: () => open(`https://wa.me/${wa}?text=${encodeURIComponent(msg())}`, '_blank', 'noopener') })
+    ].filter(Boolean);
+
+    return el('article', { className: 'product' + (p.soldout ? ' soldout' : '') },
+      tools('product', p),
+      p.soldout && el('span', { className: 'soldtag', textContent: 'Agotado' }),
+      el('div', { className: 'gallery' }, p.images.length ? img : mark('ph')),
+      thumbs.length > 0 && el('div', { className: 'pthumbs' }, ...thumbs),
+      el('div', { className: 'pinfo' },
+        el('h3', { textContent: p.name }),
+        el('div', { className: 'price', textContent: money(p.price) }),
+        p.ship > 0 && el('span', { className: 'date', textContent: 'Envío a todo el país: ' + money(p.ship) }),
+        p.desc && el('p', { className: 'pdesc', textContent: p.desc }),
+        sizes.length > 0 && el('div', { className: 'sizes', role: 'group', ariaLabel: 'Talles' }, ...chips),
+        status,
+        el('div', { className: 'pbuy' }, ...buttons)));
+  });
+  $('#shopgrid').replaceChildren(...(cards.length ? cards : [el('p', { className: 'empty', textContent: editing ? 'Todavía no hay productos. Pulsa "+ Producto".' : 'Pronto: la camiseta oficial de Zenith Team.' })]));
+}
+
 /* ---------- Torneos ---------- */
 let tourFilter = 'Todos';
 const nowSA = () => Date.now() - 3 * 3600000;     // reloj en UTC-3
@@ -1065,10 +1187,12 @@ function renderTours() {
 setInterval(() => { if (content && !$('#editor').open) renderTours(); }, 30000);
 
 // "Torneos" es una pestaña aparte del inicio
+const VIEWS = ['torneos', 'tienda'];
 function showTab() {
-  const on = location.hash === '#torneos', was = document.body.classList.contains('view-torneos');
-  document.body.classList.toggle('view-torneos', on);
-  if (on) scrollTo(0, 0);
+  const view = VIEWS.find(v => location.hash === '#' + v);
+  const was = VIEWS.some(v => document.body.classList.contains('view-' + v));
+  for (const v of VIEWS) document.body.classList.toggle('view-' + v, v === view);
+  if (view) scrollTo(0, 0);
   else if (was && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 window.addEventListener('hashchange', showTab);
@@ -1108,16 +1232,16 @@ function openFromHash() {
 // Vuelve a dibujar todo después de un cambio
 function refresh() {
   if (!content) return;
-  renderProfile(); renderHero(); renderMatches(); renderPlayers(); renderStats(); renderTabs(); renderGrid(); renderTours();
+  renderProfile(); renderHero(); renderMatches(); renderPlayers(); renderStats(); renderTabs(); renderGrid(); renderTours(); renderShop();
   if ($('#viewer').open) $('#viewer').close();
 }
 
 load().then(data => {
   content = data;
-  content.matches ||= []; content.players ||= []; content.tournaments ||= [];
-  renderProfile(); renderHero(); renderMatches(); renderPlayers(); renderStats(); renderTabs(); renderGrid(); renderTours(); openFromHash();
+  content.matches ||= []; content.players ||= []; content.tournaments ||= []; content.products ||= [];
+  renderProfile(); renderHero(); renderMatches(); renderPlayers(); renderStats(); renderTabs(); renderGrid(); renderTours(); renderShop(); openFromHash();
   $('#more').onclick = () => { allMatches = !allMatches; renderMatches(); };
-  if (location.hash && location.hash !== '#torneos') document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  if (location.hash && !VIEWS.includes(location.hash.slice(1))) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   window.addEventListener('hashchange', openFromHash);
   $('#viewer').addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
   $('#viewer').addEventListener('click', e => { if (e.target.id === 'viewer') e.target.close(); });
@@ -1130,8 +1254,8 @@ load().then(data => {
 /* ---------- Animaciones al hacer scroll ---------- */
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
-  const SEL = '.match,.card,.player,.tour,.stat,.srow,.shead,.about h2,.about p,.about .socials';
-  const BOXES = '#matches,#grid,#players,#tours,#stats';
+  const SEL = '.match,.product,.card,.player,.tour,.stat,.srow,.shead,.about h2,.about p,.about .socials';
+  const BOXES = '#shopgrid,#matches,#grid,#players,#tours,#stats';
   const io = new IntersectionObserver(entries => {
     let i = 0;
     for (const e of entries) {
