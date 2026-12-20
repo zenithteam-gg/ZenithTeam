@@ -402,5 +402,27 @@
       "link": "",
       "hidden": false
     }
-  }
+  },
+  "products": [
+    {
+      "images": [
+        "uploads/mxva5o4e-yg0g.jpg"
+      ],
+      "name": "Camiseta de jugador",
+      "price": 25000,
+      "ship": 8000,
+      "desc": "",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "link": "",
+      "linkShip": "",
+      "soldout": false,
+      "id": "p-mxva5pqn"
+    }
+  ]
 }
