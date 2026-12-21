@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T19:20:10Z",
+  "updated": "2026-12-21T00:23:51Z",
   "source": "https://rocket-league.com/tournaments",
   "events": [
     {
@@ -13,6 +13,14 @@
     {
       "name": "3v3 Soccar",
       "utc": "2026-12-21T04:30:00Z"
+    },
+    {
+      "name": "2v2 Soccar",
+      "utc": "2026-12-21T22:30:00Z"
+    },
+    {
+      "name": "3v3 Soccar",
+      "utc": "2026-12-21T23:30:00Z"
     }
   ]
 }
