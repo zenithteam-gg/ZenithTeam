@@ -136,6 +136,9 @@ body:not(.view-torneos) #torneos,body:not(.view-tienda) #tienda{display:none}
 .tinfo{padding:12px 16px;color:var(--suave);white-space:pre-line;overflow-wrap:anywhere}
 .tinfo b{color:var(--blanco)}
 .tour>.pencil{left:8px;right:auto}
+.tour.cancelled{filter:grayscale(1);opacity:.5}
+.tour.cancelled h3{text-decoration:line-through}
+.canceltag{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;background:var(--blanco);color:var(--negro);font:700 15px var(--titular);text-transform:uppercase;letter-spacing:.12em;padding:4px 14px;border-radius:3px}
 .lineup{display:flex;flex-wrap:wrap;gap:20px;border-top:1px solid var(--linea);padding:18px 24px}
 .lineup figure{width:120px;text-align:center;display:flex;flex-direction:column;align-items:center}
 .lineup img{width:96px;height:96px;object-fit:cover;border-radius:50%;border:2px solid var(--morado);background:var(--fondo);display:block}
@@ -340,7 +343,7 @@ dialog[open]::backdrop{animation:fadein .3s ease}
     <button class="btn light adm" id="editsite" hidden>✎ Editar equipo y redes</button>
   </div></section>
 </main>
-<footer><div class="wrap"><span id="foot"></span><span id="handle"></span><span>v10</span><button class="linkbtn" id="login">Ingresar</button></div></footer>
+<footer><div class="wrap"><span id="foot"></span><span id="handle"></span><span>v11</span><button class="linkbtn" id="login">Ingresar</button></div></footer>
 <div id="adminbar" hidden><span>Modo admin</span><button class="btn light" id="all">✎ Editar todo</button><button class="btn" id="logout">Salir</button></div>
 <dialog id="editor"></dialog>
 <div id="status" role="status" hidden></div>
@@ -658,6 +661,7 @@ function editTour(t) {
       { key: 'time', label: 'Hora South America (UTC-3)', type: 'time', required: true },
       { key: 'players', label: 'Jugadores que participan', type: 'lineup' },
       { key: 'info', label: 'Detalles (opcional)', type: 'textarea' },
+      { key: 'cancelled', label: 'Torneo cancelado (no jugamos)', type: 'checkbox' },
       { key: 'result', label: 'Resultado final (opcional, ej: 2.º lugar)' },
       { key: 'link', label: 'Enlace del torneo (opcional)', type: 'url' },
       { key: 'photos', label: 'Imagen del torneo (opcional)', type: 'photos', max: 1 }],
@@ -698,8 +702,9 @@ function editSlot(t) {
 function editEvent(t) {
   openForm({
     title: `${t.name} · ${formatDate(t.date)} ${t.time}`,
-    values: { players: t.players, title: t.name, info: t.info, link: t.link, hidden: t.hidden },
+    values: { players: t.players, title: t.name, info: t.info, link: t.link, hidden: t.hidden, cancelled: t.cancelled },
     fields: [
+      { key: 'cancelled', label: 'Torneo cancelado (no jugamos)', type: 'checkbox' },
       { key: 'players', label: 'Jugadores que participan', type: 'lineup' },
       { key: 'title', label: 'Nombre que se muestra', required: true },
       { key: 'info', label: 'Detalles (opcional)', type: 'textarea' },
@@ -1105,6 +1110,10 @@ function nextDate(slot) {
 }
 
 function countdown(t) {
+  const s = countdownRaw(t);
+  return t.cancelled && s !== 'Finalizado' ? 'Cancelado' : s;
+}
+function countdownRaw(t) {
   const min = Math.ceil((startOf(t) - nowSA()) / 60000);
   if (min <= (t.daily ? -30 : -180)) return 'Finalizado';
   if (min <= 0) return 'En juego';
@@ -1147,7 +1156,7 @@ function occurrences() {
   return base.map(t => {
     const key = `${t.date}T${t.time}|${t.name}`, own = content.lineups?.[key] || {};
     const mode = t.mode || t.name.split(' ')[0];
-    return { ...t, mode, key, daily: true, players: own.players || [], info: own.info, link: own.link, hidden: own.hidden,
+    return { ...t, mode, key, daily: true, players: own.players || [], info: own.info, link: own.link, hidden: own.hidden, cancelled: own.cancelled,
       name: own.title || t.name, image: t.image || content.site['img' + mode[0]] };
   });
 }
@@ -1168,10 +1177,11 @@ function renderTours() {
     const lineup = (t.players || []).map(id => (content.players || []).find(p => p.id === id)).filter(Boolean);
     const linked = /^https?:\/\//i.test(t.link || '');
     const art = 'banner m-' + String(t.mode).toLowerCase();
-    return el('article', { className: 'tour' + (i === 0 ? ' first' : '') + (over(t) || t.hidden ? ' done' : '') },
+    return el('article', { className: 'tour' + (i === 0 ? ' first' : '') + (over(t) || t.hidden ? ' done' : '') + (t.cancelled ? ' cancelled' : '') },
       tools(t.daily ? 'event' : 'tour', t),
       el('div', { className: art },
         t.image ? el('img', { src: srcFor(t.image), alt: '' }) : el('span', { className: 'art', textContent: t.mode }),
+        t.cancelled && el('span', { className: 'canceltag', textContent: 'Cancelado' }),
         el('div', { className: 'when' }, el('b', { textContent: t.time }), el('span', { textContent: dayLabel(t.date) })),
         el('div', { className: 'bar' },
           el('div', {}, el('h3', { textContent: t.name }), el('span', { className: 'state', textContent: countdown(t) })),
